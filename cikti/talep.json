@@ -1,0 +1,83 @@
+{
+  "yontem": "carpimsal profil (seviye x saatlik profil), temiz gunlerden ogrenilmis",
+  "profil_buzusturme_K": 10.0,
+  "seviye_buzusturme_lambda": 1.0,
+  "tohum": 42,
+  "seri": 50000,
+  "gun": 97,
+  "saat": 16,
+  "temiz_gun_ortalamasi_seri_basina": 54.3,
+  "temiz_gunu_10dan_az_seri": 293,
+  "sinama": {
+    "ayar_seri": 8000,
+    "test_seri": 8000,
+    "sansurlenen_gun_test": 431857,
+    "sansurlenen_saat_test": 3036656,
+    "lambda_egrisi_ayar_setinde": {
+      "lam=0": 0.6396,
+      "lam=0.1": 0.5499,
+      "lam=0.25": 0.5146,
+      "lam=0.5": 0.496,
+      "lam=1": 0.4888,
+      "lam=2": 0.4898,
+      "lam=4": 0.4937
+    },
+    "secilen_lambda": 1.0,
+    "taban_kayip_yok": {
+      "MAE": 0.3755,
+      "WAPE": 1.0,
+      "yanlilik": -1.0
+    },
+    "taban_saat_ortalamasi": {
+      "MAE": 0.2021,
+      "WAPE": 0.5382,
+      "yanlilik": -0.3206
+    },
+    "model_buzusturmesiz": {
+      "MAE": 0.2389,
+      "WAPE": 0.6362,
+      "yanlilik": -0.0172
+    },
+    "model_buzusturmeli": {
+      "MAE": 0.183,
+      "WAPE": 0.4872,
+      "yanlilik": -0.0481
+    },
+    "sansur_agirligina_gore": {
+      "1-4 saat": {
+        "gun": 140815,
+        "WAPE": 0.81,
+        "yanlilik": -0.0406
+      },
+      "5-8 saat": {
+        "gun": 149556,
+        "WAPE": 0.5367,
+        "yanlilik": -0.0425
+      },
+      "9-12 saat": {
+        "gun": 84806,
+        "WAPE": 0.4374,
+        "yanlilik": -0.0426
+      },
+      "13-16 saat": {
+        "gun": 56680,
+        "WAPE": 0.4019,
+        "yanlilik": -0.0605
+      }
+    },
+    "mekanizma": {
+      "tukenen_gunlerde_temiz_saat_orani": 1.369,
+      "temiz_gunlerde_temiz_saat_orani": 1.0,
+      "fark_yuzde": 36.9,
+      "not": "Tükenme yaşanan günlerde, henüz tükenmemiş saatlerdeki satış serinin normalinden belirgin yüksek. Yani ürün tükeniyor çünkü o gün talep yüksek. Saat ortalaması tabanı bunu göremediği için kaybı sistematik olarak düşük tahmin ediyor."
+    }
+  },
+  "gercek_veride": {
+    "gozlenen_toplam": 4674296.0,
+    "tahmini_talep_toplam": 5809282.0,
+    "kayip_toplam": 1134986.0,
+    "kayip_orani": 0.1954,
+    "cozulemeyen_gun": 678396,
+    "cozulemeyen_gun_payi": 0.1399
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "kaynak": "FreshRetailNet-50K (Dingdong Ltd.), CC BY 4.0, arXiv:2505.16319",
+  "klasor": "veri",
+  "dosya": {
+    "train": {
+      "bayt": 106436287,
+      "satir": 4500000,
+      "sutun": 19,
+      "tarih_min": "2024-03-28",
+      "tarih_max": "2024-06-25",
+      "gun": 90,
+      "sehir": 18,
+      "magaza": 898,
+      "urun": 865,
+      "seri": 50000,
+      "eksik_deger": {},
+      "tukenme_saat_payi": 0.2489,
+      "tukenmesiz_gun_payi": 0.3998,
+      "saat_profili": [
+        {
+          "saat": 0,
+          "tukenme_orani": 0.4109,
+          "ort_satis": 0.0084,
+          "ort_satis_stokta": 0.0105
+        },
+        {
+          "saat": 1,
+          "tukenme_orani": 0.3995,
+          "ort_satis": 0.0049,
+          "ort_satis_stokta": 0.0059
+        },
+        {
+          "saat": 2,
+          "tukenme_orani": 0.3745,
+          "ort_satis": 0.003,
+          "ort_satis_stokta": 0.0035
+        },
+        {
+          "saat": 3,
+          "tukenme_orani": 0.3292,
+          "ort_satis": 0.0022,
+          "ort_satis_stokta": 0.0026
+        },
+        {
+          "saat": 4,
+          "tukenme_orani": 0.2668,
+          "ort_satis": 0.0026,
+          "ort_satis_stokta": 0.0031
+        },
+        {
+          "saat": 5,
+          "tukenme_orani": 0.174,
+          "ort_satis": 0.0102,
+          "ort_satis_stokta": 0.0112
+        },
+        {
+          "saat": 6,
+          "tukenme_orani": 0.0624,
+          "ort_satis": 0.031,
+          "ort_satis_stokta": 0.0326
+        },
+        {
+          "saat": 7,
+          "tukenme_orani": 0.0496,
+          "ort_satis": 0.0603,
+          "ort_satis_stokta": 0.0633
+        },
+        {
+          "saat": 8,
+          "tukenme_orani": 0.0565,
+          "ort_satis": 0.0927,
+          "ort_satis_stokta": 0.0978
+        },
+        {
+          "saat": 9,
+          "tukenme_orani": 0.0714,
+          "ort_satis": 0.1068,
+          "ort_satis_stokta": 0.1139
+        },
+        {
+          "saat": 10,
+          "tukenme_orani": 0.094,
+          "ort_satis": 0.0991,
+          "ort_satis_stokta": 0.1082
+        },
+        {
+          "saat": 11,
+          "tukenme_orani": 0.1226,
+          "ort_satis": 0.0714,
+          "ort_satis_stokta": 0.0805
+        },
+        {
+          "saat": 12,
+          "tukenme_orani": 0.1478,
+          "ort_satis": 0.0542,
+          "ort_satis_stokta": 0.0627
+        },
+        {
+          "saat": 13,
+          "tukenme_orani": 0.1662,
+          "ort_satis": 0.0504,
+          "ort_satis_stokta": 0.0592
+        },
+        {
+          "saat": 14,
+          "tukenme_orani": 0.1798,
+          "ort_satis": 0.0591,
+          "ort_satis_stokta": 0.0706
+        },
+        {
+          "saat": 15,
+          "tukenme_orani": 0.1995,
+          "ort_satis": 0.0763,
+          "ort_satis_stokta": 0.0939
+        },
+        {
+          "saat": 16,
+          "tukenme_orani": 0.2399,
+          "ort_satis": 0.0806,
+          "ort_satis_stokta": 0.1046
+        },
+        {
+          "saat": 17,
+          "tukenme_orani": 0.2934,
+          "ort_satis": 0.059,
+          "ort_satis_stokta": 0.082
+        },
+        {
+          "saat": 18,
+          "tukenme_orani": 0.3358,
+          "ort_satis": 0.0388,
+          "ort_satis_stokta": 0.0568
+        },
+        {
+          "saat": 19,
+          "tukenme_orani": 0.364,
+          "ort_satis": 0.0299,
+          "ort_satis_stokta": 0.0452
+        },
+        {
+          "saat": 20,
+          "tukenme_orani": 0.3875,
+          "ort_satis": 0.0253,
+          "ort_satis_stokta": 0.0388
+        },
+        {
+          "saat": 21,
+          "tukenme_orani": 0.4099,
+          "ort_satis": 0.0156,
+          "ort_satis_stokta": 0.0236
+        },
+        {
+          "saat": 22,
+          "tukenme_orani": 0.4192,
+          "ort_satis": 0.0105,
+          "ort_satis_stokta": 0.0146
+        },
+        {
+          "saat": 23,
+          "tukenme_orani": 0.418,
+          "ort_satis": 0.0061,
+          "ort_satis_stokta": 0.0084
+        }
+      ]
+    },
+    "eval": {
+      "bayt": 8440124,
+      "satir": 350000,
+      "sutun": 19,
+      "tarih_min": "2024-06-26",
+      "tarih_max": "2024-07-02",
+      "gun": 7,
+      "sehir": 18,
+      "magaza": 898,
+      "urun": 865,
+      "seri": 50000,
+      "eksik_deger": {},
+      "tukenme_saat_payi": 0.2277,
+      "tukenmesiz_gun_payi": 0.4341,
+      "saat_profili": [
+        {
+          "saat": 0,
+          "tukenme_orani": 0.3731,
+          "ort_satis": 0.0105,
+          "ort_satis_stokta": 0.0131
+        },
+        {
+          "saat": 1,
+          "tukenme_orani": 0.3642,
+          "ort_satis": 0.0063,
+          "ort_satis_stokta": 0.0076
+        },
+        {
+          "saat": 2,
+          "tukenme_orani": 0.3422,
+          "ort_satis": 0.0039,
+          "ort_satis_stokta": 0.0045
+        },
+        {
+          "saat": 3,
+          "tukenme_orani": 0.3034,
+          "ort_satis": 0.0027,
+          "ort_satis_stokta": 0.0032
+        },
+        {
+          "saat": 4,
+          "tukenme_orani": 0.2539,
+          "ort_satis": 0.0032,
+          "ort_satis_stokta": 0.0038
+        },
+        {
+          "saat": 5,
+          "tukenme_orani": 0.164,
+          "ort_satis": 0.0118,
+          "ort_satis_stokta": 0.0132
+        },
+        {
+          "saat": 6,
+          "tukenme_orani": 0.0568,
+          "ort_satis": 0.0346,
+          "ort_satis_stokta": 0.0364
+        },
+        {
+          "saat": 7,
+          "tukenme_orani": 0.0447,
+          "ort_satis": 0.0696,
+          "ort_satis_stokta": 0.0727
+        },
+        {
+          "saat": 8,
+          "tukenme_orani": 0.0509,
+          "ort_satis": 0.1103,
+          "ort_satis_stokta": 0.1158
+        },
+        {
+          "saat": 9,
+          "tukenme_orani": 0.0649,
+          "ort_satis": 0.1315,
+          "ort_satis_stokta": 0.1391
+        },
+        {
+          "saat": 10,
+          "tukenme_orani": 0.0859,
+          "ort_satis": 0.1225,
+          "ort_satis_stokta": 0.1323
+        },
+        {
+          "saat": 11,
+          "tukenme_orani": 0.1128,
+          "ort_satis": 0.0859,
+          "ort_satis_stokta": 0.0956
+        },
+        {
+          "saat": 12,
+          "tukenme_orani": 0.1369,
+          "ort_satis": 0.0618,
+          "ort_satis_stokta": 0.0708
+        },
+        {
+          "saat": 13,
+          "tukenme_orani": 0.1551,
+          "ort_satis": 0.0568,
+          "ort_satis_stokta": 0.0661
+        },
+        {
+          "saat": 14,
+          "tukenme_orani": 0.168,
+          "ort_satis": 0.0671,
+          "ort_satis_stokta": 0.079
+        },
+        {
+          "saat": 15,
+          "tukenme_orani": 0.1834,
+          "ort_satis": 0.0884,
+          "ort_satis_stokta": 0.1064
+        },
+        {
+          "saat": 16,
+          "tukenme_orani": 0.2157,
+          "ort_satis": 0.0969,
+          "ort_satis_stokta": 0.122
+        },
+        {
+          "saat": 17,
+          "tukenme_orani": 0.2647,
+          "ort_satis": 0.0712,
+          "ort_satis_stokta": 0.0955
+        },
+        {
+          "saat": 18,
+          "tukenme_orani": 0.3033,
+          "ort_satis": 0.0473,
+          "ort_satis_stokta": 0.0666
+        },
+        {
+          "saat": 19,
+          "tukenme_orani": 0.3296,
+          "ort_satis": 0.0373,
+          "ort_satis_stokta": 0.0541
+        },
+        {
+          "saat": 20,
+          "tukenme_orani": 0.3514,
+          "ort_satis": 0.0327,
+          "ort_satis_stokta": 0.0483
+        },
+        {
+          "saat": 21,
+          "tukenme_orani": 0.3732,
+          "ort_satis": 0.0196,
+          "ort_satis_stokta": 0.0289
+        },
+        {
+          "saat": 22,
+          "tukenme_orani": 0.3834,
+          "ort_satis": 0.0131,
+          "ort_satis_stokta": 0.0182
+        },
+        {
+          "saat": 23,
+          "tukenme_orani": 0.3845,
+          "ort_satis": 0.008,
+          "ort_satis_stokta": 0.0107
+        }
+      ]
+    }
+  },
+  "belgelenmemis": {
+    "stock_hour6_22_cnt_dilim_uyumu": {
+      "06-22 (17 saat)": 0.5808,
+      "06-21 (16 saat)": 1.0,
+      "07-22 (16 saat)": 0.6199,
+      "00-23 (24 saat)": 0.4138
+    },
+    "stock_hour6_22_cnt_gercek_dilim": "06-21 (16 saat)",
+    "stock_hour6_22_cnt_notu": "Alan adı 06:00–22:00 diyor ama alan 06–21 arasındaki 16 saati sayıyor; 06–22 (17 saat) olarak sayıldığında satırların yalnızca %58'i tutuyor.",
+    "stok_durumu_kodlamasi": "Belgede yazmıyor. 1 = stokta yok: o saatlerde satışların %97.1'i sıfır, stokta varken %71.4.",
+    "stok_yokken_satis": {
+      "saat": 772426,
+      "tukenme_saatlerine_orani": 0.0287,
+      "bu_saatlerde_ort_satis": 0.1462,
+      "stokta_varken_ort_satis_sifirsiz": 0.1886
+    },
+    "sale_amount_saatlik_toplama_esit": true
+  },
+  "seyreklik": {
+    "sifir_satisli_saat_payi": 0.7778,
+    "stokta_olup_sifir_satisli_saat_payi": 0.7136,
+    "gunluk_satisi_sifir_olan_satir_payi": 0.0446,
+    "not": "Stokta olan saatlerin de büyük kısmı sıfır satışlı. Sıfır satış tek başına tükenme kanıtı değil; bu ayrım projenin temeli."
+  }
+}

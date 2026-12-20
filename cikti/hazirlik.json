@@ -1,0 +1,24 @@
+{
+  "pencere": "06:00-21:59 (16 saat)",
+  "satir": 4850000,
+  "egitim_satir": 4500000,
+  "test_satir": 350000,
+  "seri": 50000,
+  "gun": 97,
+  "tarih_min": "2024-03-28",
+  "tarih_max": "2024-07-02",
+  "saat_gozlemi": 77600000,
+  "durum_dagilimi": {
+    "0_stokta_var": 0.8025,
+    "1_tukenmis": 0.1917,
+    "2_saat_icinde_tukenmis": 0.0058
+  },
+  "tukenmesiz_gun_payi": 0.5597,
+  "sifir_satis_payi_stokta": 0.619,
+  "ort_ilk_tukenme_saati": 13.98,
+  "kararlar": {
+    "pencere_gerekcesi": "06-21 satışın %95,2'sini taşıyor; gece saatlerinde tükenme oranı yüksek ama satış yok denecek kadar az.",
+    "kismi_tukenme": "Tükenme işaretli saatlerin %2,9'unda satış var; ayrı durum (2) olarak kodlandı, modelin öğrenmesine girmiyor.",
+    "seri_elemesi": "Yok; en seyrek %10'luk dilimde bile 90 günün 79'unda satış var."
+  }
+}
