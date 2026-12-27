@@ -29,6 +29,10 @@ GV = TL["gercek_veride"]
 YOG = KR["yogunlasma"]
 SAAT = {r["saat"]: r for r in KR["saat"]}
 MEK = SIN["mekanizma"]
+OG, TG = SIN["olagan_gun"], SIN["tukenme_gunu"]
+KRS = GV["yontem_karsilastirma"]
+KALT = min(KRS[k]["kayip_orani"] for k in KRS if k != "gozlenen")
+OALT = min(KRS[k]["ogle_sabah_orani"] for k in KRS if k != "gozlenen")
 MD = KR["magaza_dagilim"]
 BLG = IN["belgelenmemis"]
 
@@ -63,10 +67,10 @@ def kpi(ogeler):
 KAPAK = f"""<header class="kapak"><div class="sar">
 <span class="etiket">Perakende · sansürlü talep · stok tükenmesi</span>
 <h1>Raf boşken<br><span>talep görünmez</span></h1>
-<p class="ozet-cumle">898 mağazada 90 gün boyunca saatlik satış ve saatlik stok durumu.
+<p class="ozet-cumle">898 mağazada {HZ['gun']} gün boyunca saatlik satış ve saatlik stok durumu.
 Perakendede satış ölçülür, talep ölçülmez: ürün rafta yokken müşteri gelir, bakar ve gider,
-kasada iz kalmaz. Bu rapor o izsiz talebi ölçüyor ve gözlenen satışın
-<em>{yz(KAYIP_ORANI)}</em> eksik olduğunu buluyor.</p>
+kasada iz kalmaz. Bu rapor o izsiz talebi tahmin ediyor: talebin
+<em>{yz(KAYIP_ORANI)}</em>'i satışa dönüşmemiş.</p>
 <dl class="kunye">
 <div><dt>Veri dönemi</dt><dd>{T['tarih_min']} – {EV['tarih_max']}
   <small>{T['gun']} gün eğitim + {EV['gun']} gün ayrı test dönemi</small></dd></div>
@@ -75,7 +79,7 @@ kasada iz kalmaz. Bu rapor o izsiz talebi ölçüyor ve gözlenen satışın
 <div><dt>Analiz birimi</dt><dd>Mağaza × ürün × saat
   <small>{tr(T['seri'])} seri · {tr(HZ['saat_gozlemi'])} saatlik gözlem</small></dd></div>
 <div><dt>Yöntem</dt><dd>Çarpımsal profille sansür geri kazanımı
-  <small>Gerçek tükenme desenleriyle sınandı</small></dd></div>
+  <small>Olağan ve tükenmeli günlerde ayrı ayrı sınandı</small></dd></div>
 </dl></div></header>"""
 
 # ============================================================ ozet
@@ -110,11 +114,14 @@ günlerin {yz(KR['ilk_tukenme_06_payi'])}'inde ürün gün açılırken zaten yo
 satılıp bitmemiş, hiç konmamış.</p>
 </div>
 
-<p>Yöntem tarafında asıl sonuç şu: akla ilk gelen tahminci olan “tükenen saate o saatin
-ortalamasını yaz” kuralı, kaybı sistematik olarak
-{yz(abs(SIN['taban_saat_ortalamasi']['yanlilik']))} eksik sayıyor. Sebebi ölçüldü: ürün
-tükeniyor çünkü o gün talep zaten yüksek. Ortalama bir gün varsayan tahminci, tam da
-ortalamanın üstündeki günleri doldurmaya çalışıyor.</p>
+<p>Yöntem tarafında asıl sonuç, karmaşık modelin az şey kattığı. Olağan günlerde
+serinin temiz günlerinden alınan basit saat ortalaması modelden iyi (WAPE
+{yz(OG['taban_temiz_gun_ort']['WAPE'])} ve {yz(OG['model_buzusturmeli']['WAPE'])}). Tükenme
+yaşanan günlerde model az farkla önde, ama <strong>bütün ortalama tabanlı yöntemler kaybı
+yaklaşık üçte bir eksik sayıyor</strong>; model de {yz(abs(TG['model_buzusturmeli']['yanlilik']))}
+eksik. Sebep: ürün tükeniyor, çünkü o gün talep zaten yüksek. Buna karşılık ana bulgular yönteme
+duyarlı değil: üç yöntem kaybı {yz(KALT)}–{yz(KAYIP_ORANI)}, öğleden sonra oranını
+{yz(OALT,0)}–{yz(TAL_ORAN,0)} aralığında buluyor.</p>
 """)
 
 # ============================================================ veri
@@ -235,42 +242,55 @@ sıfıra yaklaşır ve seviye tamamen seri ortalamasına düşer. λ bu takası 
 
 # ============================================================ sinama
 b("sinama", "Yöntem nasıl sınandı", f"""
-<p>Geri kazanılan talebin doğruluğu, cevabın bilindiği yerde ölçülebilir. Hiç tükenme
-yaşanmamış günler alındı, üzerlerine <strong>veride gerçekten gözlenmiş</strong> tükenme
-desenleri yapay olarak uygulandı, yöntem çalıştırıldı ve geri kazanılan talep gerçeğiyle
-karşılaştırıldı. Desenler uydurulmadı; gerçek maskelerden çekildiği için sansür, gerçek
-hayattaki gibi akşama yığıldı.</p>
+<p>Geri kazanılan talebin doğruluğu yalnızca cevabın bilindiği yerde ölçülebilir. İki ayrı
+sınama kuruldu:</p>
 
-<p>λ, sınama serilerinin yarısında seçildi; performans <strong>diğer yarısında</strong>
-raporlanıyor. Aynı veride hem seçip hem raporlamak kendi kendini doğrulamak olurdu.</p>
+<p><strong>Olağan gün.</strong> Hiç tükenme yaşanmamış günlerin yarısı öğrenmeden çıkarıldı,
+üzerlerine <strong>veride gerçekten gözlenmiş</strong> tükenme desenleri uygulandı ve gizlenen
+satış geri kazanıldı.</p>
+
+<p><strong>Tükenme günü.</strong> Gerçekten tükenme yaşanan günlerde, ilk tükenmeden önceki stoklu
+saatlerin son yarısı gizlendi. Yöntem asıl bu günlerde kullanılıyor, bu yüzden λ da bu sınamada
+seçildi.</p>
+
+<p>Ayar {tr(SIN['ayar_seri'])} seride, raporlama <strong>ayrı {tr(SIN['test_seri'])}
+seride</strong>. Gizlenen saatler ne profile ne de tabanların ortalamasına giriyor.</p>
 
 {G['yontem']}
 
 {tablo([
-  ("Kayıp yok (taban)", yz(SIN["taban_kayip_yok"]["WAPE"]),
-   yz(SIN["taban_kayip_yok"]["yanlilik"], 1, True), "Gözlenen = talep varsayımı"),
-  ("Saat ortalaması (taban)", yz(SIN["taban_saat_ortalamasi"]["WAPE"]),
-   yz(SIN["taban_saat_ortalamasi"]["yanlilik"], 1, True), "Tükenen saate serinin o saatteki ortalaması"),
-  ("Profil, büzüştürmesiz", yz(SIN["model_buzusturmesiz"]["WAPE"]),
-   yz(SIN["model_buzusturmesiz"]["yanlilik"], 1, True), "Günün seviyesi ham hâliyle"),
-  ("<strong>Profil + büzüştürme</strong>", "<strong>" + yz(SIN["model_buzusturmeli"]["WAPE"]) + "</strong>",
-   "<strong>" + yz(SIN["model_buzusturmeli"]["yanlilik"], 1, True) + "</strong>",
-   f"Seçilen model, λ = {TL['seviye_buzusturme_lambda']:g}"),
-], ["Yöntem", "WAPE", "Yanlılık", "Açıklama"])}
+  (ad, yz(OG[k]["WAPE"]), yz(OG[k]["yanlilik"], 1, True),
+   yz(TG[k]["WAPE"]), yz(TG[k]["yanlilik"], 1, True)) for ad, k in (
+  ("Kayıp yok (gözlenen = talep)", "taban_kayip_yok"),
+  ("Stoklu saat ortalaması (taban)", "taban_stoklu_saat_ort"),
+  ("Temiz gün ortalaması (taban)", "taban_temiz_gun_ort"),
+  ("Profil, büzüştürmesiz", "model_buzusturmesiz"),
+  (f"<strong>Profil + büzüştürme, λ = {TL['seviye_buzusturme_lambda']:g}</strong>", "model_buzusturmeli"))
+], ["Yöntem", "Olağan gün: WAPE", "Yanlılık", "Tükenme günü: WAPE", "Yanlılık"])}
 
-<p>Tablo iki şeyi birden söylüyor. Saat ortalaması tabanı mutlak hatada fena değil ama kaybı
-{yz(abs(SIN['taban_saat_ortalamasi']['yanlilik']))} eksik sayıyor. Büzüştürmesiz profil
-neredeyse yansız ama gürültülü. Seçilen model ikisini de geçiyor.</p>
+<p>Olağan günde en iyi yöntem en basit olanı: temiz günlerin ortalaması. Modelin seviyesi, talebi
+yüksek olan tükenme günlerini de içeren seri ortalamasına büzüştürüldüğü için olağan günü
+{yz(OG['model_buzusturmeli']['yanlilik'],1,True)} fazla sayıyor. Tükenme gününde model önde, ama
+fark küçük: WAPE {yz(TG['model_buzusturmeli']['WAPE'])}, en yakın tabanda
+{yz(TG['taban_stoklu_saat_ort']['WAPE'])}. Büzüştürmesiz profil daha az yanlı
+({yz(TG['model_buzusturmesiz']['yanlilik'],1,True)}) ama daha gürültülü.</p>
 
 {G['lambda']}
 
 <div class="kutu dikkat">
-<span class="bas">Basit taban neden eksik sayıyor</span>
-<p>Sebep ölçüldü: tükenme yaşanan günlerde, <em>henüz tükenmemiş</em> saatlerdeki satış
-serinin normalinden <strong>{yz(MEK['fark_yuzde']/100,1)}</strong> yüksek. Yani ürün
-tükeniyor çünkü o gün talep zaten yüksekti. Saat ortalaması ortalama bir gün varsayar ve tam
-da ortalamanın üstündeki günleri doldurmaya çalıştığı için her seferinde az yazar. Bu,
-yöntemin bir ayrıntısı değil; sansürlü talebin tanımlayıcı özelliği.</p>
+<span class="bas">Kayıp neden eksik sayılıyor</span>
+<p>Tükenme yaşanan günlerde, <em>henüz tükenmemiş</em> saatlerdeki satış serinin normalinden
+<strong>{yz(MEK['fark_yuzde']/100,1)}</strong> yüksek. Ürün tükeniyor, çünkü o gün talep zaten
+yüksek. Ortalamaya yaslanan her yöntem bu günleri olduğundan sakin sayar. Bir çekince: tükenmeden
+hemen önceki saatler, tükenmeyi getiren satış sıçramasını da içerir; bu yüzden sınamadaki eksik
+sayma olduğundan büyük görünebilir.</p>
+</div>
+
+<div class="kutu">
+<span class="bas">Bir düzeltme</span>
+<p>Bu bölümün ilk sürümünde taban yöntem, sınama için yapay olarak sıfırlanan saatleri temiz
+gözlem sayıp ortalamaya katıyordu ve kaybı %32,1 eksik sayıyor görünüyordu. Hata giderildi, sınama
+yeniden kuruldu. Gerçek veriye uygulanan tahminler bundan etkilenmedi.</p>
 </div>
 
 {G['agirlik']}
@@ -289,8 +309,8 @@ Sansür düzeltildiğinde ikinci tepe neredeyse birincisine yetişir.</p>
   ("O saatte tükenme oranı", yz(SAAT[SABAH]["tukenme"]), yz(SAAT[OGLE]["tukenme"]), "—"),
 ], ["", "Sabah zirvesi (09:00)", "Öğleden sonra (16:00)", "Oran"])}
 
-<p>Fark saatin ilerlemesiyle büyüyor: sabah 6'da gözlenen satış talebin {yz(MAKAS_ILK,0)}
-altında, akşam 21'de {yz(MAKAS_SON,0)} altında.</p>
+<p>Fark saatin ilerlemesiyle büyüyor: sabah 6'da tahmini talep gözlenen satışın {yz(MAKAS_ILK,0)}
+üstünde, akşam 21'de {yz(MAKAS_SON,0)} üstünde.</p>
 
 {G['makas']}
 
@@ -384,9 +404,9 @@ karıştığında yanlış koldan müdahale edilir.</p>
 <div class="firsat-kart">
 <h3>4 · Kayıp tahminini yanlılığıyla birlikte raporla</h3>
 <p>Kayıp satış tahmini tek bir sayı olarak sunulduğunda hangi yöne çarpık olduğu görünmez.
-Bu çalışmada seçilen model {yz(SIN['model_buzusturmeli']['yanlilik'],1,True)} yanlı; basit
-taban {yz(SIN['taban_saat_ortalamasi']['yanlilik'],1,True)}. Aradaki fark bir kararı tersine
-çevirecek büyüklükte.</p>
+Bu çalışmada seçilen model tükenme günlerinde {yz(TG['model_buzusturmeli']['yanlilik'],1,True)},
+olağan günlerde {yz(OG['model_buzusturmeli']['yanlilik'],1,True)} yanlı. Tek bir ortalama hata
+sayısı bu iki zıt yönü gizler.</p>
 </div>
 
 </div>
@@ -414,10 +434,11 @@ kategorilere doğrudan genellenemez.</p>
 <p><strong>Günlerin {yz(GV['cozulemeyen_gun_payi'],1)}'inde seviye çözülemiyor.</strong>
 Temiz saat o kadar az ki günün kendi düzeyi okunamıyor ve serinin ortalamasına düşülüyor.
 Ağır sansürlü günlerde (13–16 saat) modelin yanlılığı
-{yz(SIN['sansur_agirligina_gore']['13-16 saat']['yanlilik'],1,True)}'ya çıkıyor.</p>
+olağan gün sınamasında {yz(SIN['sansur_agirligina_gore']['13-16 saat']['yanlilik'],1,True)}'ye çıkıyor.</p>
 <p><strong>İkame ölçülemiyor.</strong> Müşteri aradığını bulamayıp yanındaki ürünü aldıysa,
 o satış başka bir serinin talebi olarak görünür. Bu çalışma her seriyi bağımsız ele alıyor,
-dolayısıyla toplam kayıp bir üst sınır niteliğinde.</p>
+bu da kaybı olduğundan büyük gösterebilir. Tükenme günlerindeki eksik sayma ise ters yönde
+çalışır; {yz(KAYIP_ORANI)} bu yüzden ne alt ne üst sınırdır.</p>
 <p><strong>Gelmeyen müşteri ölçülemiyor.</strong> Rafı sürekli boş bulan müşteri bir süre
 sonra hiç uğramaz. Bu uzun vadeli kayıp 90 günlük bir pencerede görünmez.</p>
 </div>
@@ -436,8 +457,8 @@ govde = "".join(s for _, _, s in bolumler)
 html = f"""<!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="898 mağazada 90 günlük saatlik satış ve stok verisiyle
-sansürlü talebin geri kazanımı: gözlenen satışın {yz(KAYIP_ORANI)}'i raf boş olduğu için
+<meta name="description" content="898 mağazada {HZ['gun']} günlük saatlik satış ve stok verisiyle
+sansürlü talebin geri kazanımı: talebin {yz(KAYIP_ORANI)}'i raf boş olduğu için
 hiç kaydedilmemiş.">
 <title>Raf boşken talep görünmez — stok tükenmesi ve sansürlü talep</title>
 {CSS}

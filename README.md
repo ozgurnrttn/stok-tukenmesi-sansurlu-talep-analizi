@@ -1,6 +1,6 @@
 # Stok Tükenmesi ve Sansürlü Talep
 
-898 mağazada **90 gün, 4 850 000 mağaza-ürün-gün, 77,6 milyon saatlik gözlem** üzerinden
+898 mağazada **97 gün, 4 850 000 mağaza-ürün-gün, 77,6 milyon saatlik gözlem** üzerinden
 raf boşken kaybedilen talebi ölçen vaka çalışması. Ana çıktı tek dosyalık, çevrimdışı
 çalışan **[`rapor.html`](rapor.html)**.
 
@@ -8,7 +8,7 @@ raf boşken kaybedilen talebi ölçen vaka çalışması. Ana çıktı tek dosya
 |---|---|
 | **Veri** | [FreshRetailNet-50K](https://doi.org/10.48550/arXiv.2505.16319) — Dingdong Ltd. · arXiv:2505.16319 · CC BY 4.0 |
 | **Kapsam** | 28.03.2024 – 02.07.2024 · 97 gün · 18 şehir · 898 mağaza · 865 ürün · 50 000 seri |
-| **Çıktı** | `rapor.html` — ~81 KB, 12 bölüm, 11 gömülü SVG, 3 tablo, Türkçe, mobil uyumlu |
+| **Çıktı** | `rapor.html` — ~84 KB, 12 bölüm, 11 gömülü SVG, 3 tablo, Türkçe, mobil uyumlu |
 | **Araçlar** | Python · pandas · numpy · elle yazılmış SVG |
 
 <!-- ozet -->
@@ -16,10 +16,12 @@ raf boşken kaybedilen talebi ölçen vaka çalışması. Ana çıktı tek dosya
 
 | | |
 |---|---|
-| **Sorun** | Perakendede satış ölçülür, talep ölçülmez. Ürün tükendiğinde satış sıfırlanır ama talep sıfırlanmaz; gözlenen satış, gerçek talebin yukarıdan kesilmiş (sansürlü) hâlidir. Kaybedilen talebi ölçmek ve gözlenen talep eğrisinin nerede yanılttığını bulmak. |
-| **Yaklaşım** | Talebi `seviye(gün) × profil(saat)` olarak ayırdım. Profili yalnızca hiç tükenme yaşanmamış günlerden öğrendim; tükenmeli bir günde seviyeyi o günün temiz saatlerinden geri çözdüm ve az bilgili günlerde seriye doğru büzüştürdüm. Yöntemi, temiz günlere **veride gerçekten gözlenmiş** tükenme desenlerini yapay olarak uygulayıp sınadım; λ'yı 8 000 seride seçip 8 000 ayrı seride raporladım. |
-| **Bulgu** | Talebin **%19,5'i** raf boş olduğu için hiç karşılanmamış. Gözlenen veride öğleden sonra zirvesi sabah zirvesinin %75'i kadar görünüyor; sansür düzeltilince %94'üne çıkıyor — ikinci zirve boş rafın arkasında kalıyor. Kaybın yarısı 865 ürünün yalnızca **27'sinden** geliyor. Tükenmeli günlerin **%13,7'sinde** ürün gün açılırken zaten yok: bu bir satış değil, ikmal sorunu. |
-| **Önerilen aksiyon** | Gün içi mal ayırmayı gözlenen satış yerine sansür düzeltilmiş eğriye göre yapmak; 27 ürünlük kısa listeyle başlamak; sabah tükenmelerini sipariş sorunlarından ayrı bir göstergeyle izlemek; kayıp tahminini her zaman yanlılığıyla birlikte raporlamak. |
+| **Sorun** | Perakendede satış ölçülür, talep ölçülmez. Ürün tükendiğinde satış sıfırlanır ama talep sıfırlanmaz. Kaybedilen talebi tahmin etmek ve gözlenen satış eğrisinin nerede yanılttığını bulmak. |
+| **Yaklaşım** | 50.000 mağaza-ürün serisinde talebi günün seviyesi ve saatlik profil olarak ayırdım, boş saatleri buradan geri kazandım. Yöntemi olağan ve tükenmeli günlerde stoklu saatleri gizleyerek sınadım; ayarı 8.000 seride yapıp sonucu ayrı 8.000 seride ölçtüm. |
+| **Bulgu** | Tahmini talebin %19,5'i raf boş olduğu için karşılanmamış. Öğleden sonra zirvesi gözlenen satışta sabahın %75'i, düzeltince %94'ü. Kaybın yarısı 865 ürünün 27'sinden geliyor; tükenmeli günlerin %13,7'sinde ürün gün açılırken zaten yok. Basit saat ortalaması karmaşık modele çok yakın sonuç veriyor. |
+| **Önerilen aksiyon** | Gün içi mal ayırmayı düzeltilmiş eğriye göre yapmak, 27 ürünlük kısa listeyle başlamak, sabah boşluklarını ayrı bir ikmal göstergesiyle izlemek ve kayıp tahminini yanlılığıyla birlikte raporlamak. |
+
+Ayrıntılı anlatım: [ozgurnurettinozturk.com/stok-tukenmesi-sansurlu-talep-analizi](https://ozgurnurettinozturk.com/stok-tukenmesi-sansurlu-talep-analizi)
 <!-- /ozet -->
 
 ## Rapor ne yapıyor
@@ -28,32 +30,39 @@ raf boşken kaybedilen talebi ölçen vaka çalışması. Ana çıktı tek dosya
 
 1. **Gerçek talep neye benziyor?** Tükenmeyle bozulmamış günlerden saatlik talep profili
    çıkarılıyor ve tükenen saatlere yansıtılıyor.
-2. **Bu tahmin güvenilir mi?** Cevabın bilindiği yerde — hiç tükenme yaşanmamış günlerde —
-   yapay sansürle sınanıyor, iki ayrı tabana karşı ölçülüyor.
+2. **Bu tahmin güvenilir mi?** Cevabın bilindiği iki yerde, olağan ve tükenmeli günlerde,
+   saatler gizlenerek sınanıyor ve iki basit tabana karşı ölçülüyor.
 3. **Kayıp nerede toplanıyor?** Ürün, mağaza, şehir, saat ve tükenme sebebi kırılımları.
 
 ## Öne çıkan bulgular
 
-**Gözlenen talep eğrisi günün ikinci yarısında yanıltıyor.** Gözlenen satışın gerçek
-talebin ne kadar altında kaldığı saat ilerledikçe büyüyor: sabah 6'da %5, akşam 21'de %81.
+**Gözlenen talep eğrisi günün ikinci yarısında yanıltıyor.** Tahmini talep ile
+gözlenen satış arasındaki fark saat ilerledikçe büyüyor: talep sabah 6'da satışın %5, akşam 21'de %81 üstünde.
 Bu yüzden "öğleden sonrası sakin" sonucuna varan her planlama, kendi yarattığı boşluğu veri
 olarak okuyor.
 
-**Akla ilk gelen tahminci sistematik olarak yanılıyor.** "Tükenen saate o saatin
-ortalamasını yaz" kuralı mutlak hatada fena değil (WAPE %53,8) ama kaybı **%32,1 eksik**
-sayıyor. Sebebi ölçüldü: tükenme yaşanan günlerde henüz tükenmemiş saatlerdeki satış,
-serinin normalinden **%36,9 yüksek**. Ürün tükeniyor çünkü o gün talep zaten yüksekti.
-Ortalama bir gün varsayan tahminci, tam da ortalamanın üstündeki günleri doldurmaya
-çalışıyor.
+**Karmaşık model az şey katıyor.** Yöntemler iki yerde sınandı: tükenme yaşanmamış olağan
+günlerde ve gerçekten tükenme yaşanan günlerde (tükenme öncesi saatler gizlenerek). Gizlenen
+saatler hiçbir yöntemin öğrenmesine girmedi.
 
-**Seçilen model iki tabanı da geçiyor:** WAPE %48,7, yanlılık −%4,8.
+| Yöntem | Olağan gün WAPE | Yanlılık | Tükenme günü WAPE | Yanlılık |
+|---|---|---|---|---|
+| Kayıp yok (gözlenen = talep) | %100,0 | −%100,0 | %100,0 | −%100,0 |
+| Stoklu saat ortalaması | %54,0 | +%17,6 | %45,5 | −%31,1 |
+| Temiz gün ortalaması | %49,0 | +%0,1 | %47,3 | −%34,4 |
+| Profil, büzüştürmesiz | %66,0 | +%3,9 | %53,9 | −%16,0 |
+| **Profil + seviye büzüştürme** | %51,0 | +%11,5 | %44,1 | −%28,7 |
 
-| Yöntem | WAPE | Yanlılık |
-|---|---|---|
-| Kayıp yok (taban) | %100,0 | −%100,0 |
-| Saat ortalaması (taban) | %53,8 | −%32,1 |
-| Profil, büzüştürmesiz | %63,6 | −%1,7 |
-| **Profil + seviye büzüştürme** | **%48,7** | **−%4,8** |
+Olağan günde serinin temiz günlerinden alınan basit saat ortalaması en iyi yöntem. Tükenme gününde
+model az farkla önde. Ama büzüştürülmüş model dahil ortalamaya yaslanan bütün yöntemler bu
+günlerde kaybı yaklaşık üçte bir eksik sayıyor: henüz tükenmemiş saatlerdeki satış serinin
+normalinden **%36,9 yüksek**, yani ürün tükeniyor çünkü o gün talep zaten yüksek.
+
+**Ana bulgular yönteme duyarlı değil.** Aynı veride üç yöntem kaybı %16,5–19,5, öğleden sonra
+zirvesinin sabaha oranını %89–94 aralığında buluyor.
+
+> **Düzeltme (27 Aralık 2026):** İlk sürümde taban yöntem, yapay olarak sıfırlanan saatleri temiz
+> gözlem sayıyor ve kaybı %32,1 eksik sayıyor görünüyordu. Hata giderildi, sınama yeniden kuruldu.
 
 **Tükenmenin iki ayrı sebebi var ve karıştırılmamalı.** Günlerin %13,7'sinde ilk tükenme
 saati günün ilk saati — ürün rafa hiç konmamış. Geri kalanda ikinci yığılma 16:00–18:00
@@ -81,9 +90,11 @@ Veri seti iyi belgelenmiş değil; üçü de kullanılmadan önce veriden çöz�
 - **Mutlak büyüklük yok.** Satışlar açıklanmayan bir katsayıyla normalize edilmiş; bütün
   sonuçlar oransal. Ciro ya da adet iddiası kurulamaz.
 - **Günlerin %14,0'ünde seviye çözülemiyor** — temiz saat o kadar az ki günün kendi düzeyi
-  okunamıyor. Ağır sansürlü günlerde (13–16 saat) yanlılık −%6,0'ya çıkıyor.
+  okunamıyor.
+- **Tükenme günlerinde kayıp eksik sayılıyor** (model −%28,7). Tükenmeden hemen önceki saatler satış
+  sıçramasını içerdiği için bu oran olduğundan büyük görünebilir.
 - **İkame ölçülemiyor.** Müşteri yanındaki ürünü aldıysa o satış başka bir serinin talebi
-  görünür; bu yüzden toplam kayıp bir üst sınır niteliğinde.
+  görünür ve kayıp olduğundan büyük çıkar; %19,5 ne alt ne üst sınırdır.
 - **Gelmeyen müşteri ölçülemiyor.** Rafı sürekli boş bulanın uzun vadeli kaybı 90 günlük
   pencerede görünmez.
 - **Dönem kısa ve tek zincir.** Mart–Haziran 2024; taze gıdaya özgü, bozulabilir olmayan

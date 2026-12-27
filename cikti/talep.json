@@ -11,65 +11,116 @@
   "sinama": {
     "ayar_seri": 8000,
     "test_seri": 8000,
-    "sansurlenen_gun_test": 431857,
-    "sansurlenen_saat_test": 3036656,
     "lambda_egrisi_ayar_setinde": {
-      "lam=0": 0.6396,
-      "lam=0.1": 0.5499,
-      "lam=0.25": 0.5146,
-      "lam=0.5": 0.496,
-      "lam=1": 0.4888,
-      "lam=2": 0.4898,
-      "lam=4": 0.4937
+      "olagan_gun": {
+        "lam=0": 0.6688,
+        "lam=0.1": 0.5706,
+        "lam=0.25": 0.5361,
+        "lam=0.5": 0.5196,
+        "lam=1": 0.5147,
+        "lam=2": 0.5177,
+        "lam=4": 0.523
+      },
+      "tukenme_gunu": {
+        "lam=0": 0.5389,
+        "lam=0.1": 0.4855,
+        "lam=0.25": 0.4584,
+        "lam=0.5": 0.4457,
+        "lam=1": 0.4438,
+        "lam=2": 0.4484,
+        "lam=4": 0.4542
+      }
     },
     "secilen_lambda": 1.0,
-    "taban_kayip_yok": {
-      "MAE": 0.3755,
-      "WAPE": 1.0,
-      "yanlilik": -1.0
+    "olagan_gun": {
+      "gun": 216405,
+      "saat": 1526152,
+      "taban_kayip_yok": {
+        "MAE": 0.376,
+        "WAPE": 1.0,
+        "yanlilik": -1.0
+      },
+      "taban_stoklu_saat_ort": {
+        "MAE": 0.2032,
+        "WAPE": 0.5403,
+        "yanlilik": 0.1757
+      },
+      "taban_temiz_gun_ort": {
+        "MAE": 0.1843,
+        "WAPE": 0.4901,
+        "yanlilik": 0.0008
+      },
+      "model_buzusturmesiz": {
+        "MAE": 0.2483,
+        "WAPE": 0.6604,
+        "yanlilik": 0.0386
+      },
+      "model_buzusturmeli": {
+        "MAE": 0.1917,
+        "WAPE": 0.5098,
+        "yanlilik": 0.1146
+      }
     },
-    "taban_saat_ortalamasi": {
-      "MAE": 0.2021,
-      "WAPE": 0.5382,
-      "yanlilik": -0.3206
-    },
-    "model_buzusturmesiz": {
-      "MAE": 0.2389,
-      "WAPE": 0.6362,
-      "yanlilik": -0.0172
-    },
-    "model_buzusturmeli": {
-      "MAE": 0.183,
-      "WAPE": 0.4872,
-      "yanlilik": -0.0481
+    "tukenme_gunu": {
+      "gun": 274125,
+      "saat": 1254814,
+      "taban_kayip_yok": {
+        "MAE": 0.5538,
+        "WAPE": 1.0,
+        "yanlilik": -1.0
+      },
+      "taban_stoklu_saat_ort": {
+        "MAE": 0.2517,
+        "WAPE": 0.4545,
+        "yanlilik": -0.3113
+      },
+      "taban_temiz_gun_ort": {
+        "MAE": 0.2619,
+        "WAPE": 0.4729,
+        "yanlilik": -0.3445
+      },
+      "model_buzusturmesiz": {
+        "MAE": 0.2984,
+        "WAPE": 0.5388,
+        "yanlilik": -0.1602
+      },
+      "model_buzusturmeli": {
+        "MAE": 0.2444,
+        "WAPE": 0.4414,
+        "yanlilik": -0.2869
+      }
     },
     "sansur_agirligina_gore": {
       "1-4 saat": {
-        "gun": 140815,
-        "WAPE": 0.81,
-        "yanlilik": -0.0406
+        "gun": 70255,
+        "MAE": 0.0837,
+        "WAPE": 0.8486,
+        "yanlilik": 0.0819
       },
       "5-8 saat": {
-        "gun": 149556,
-        "WAPE": 0.5367,
-        "yanlilik": -0.0425
+        "gun": 74872,
+        "MAE": 0.1791,
+        "WAPE": 0.5587,
+        "yanlilik": 0.0921
       },
       "9-12 saat": {
-        "gun": 84806,
-        "WAPE": 0.4374,
-        "yanlilik": -0.0426
+        "gun": 42479,
+        "MAE": 0.2651,
+        "WAPE": 0.4563,
+        "yanlilik": 0.1123
       },
       "13-16 saat": {
-        "gun": 56680,
-        "WAPE": 0.4019,
-        "yanlilik": -0.0605
+        "gun": 28799,
+        "MAE": 0.3797,
+        "WAPE": 0.4245,
+        "yanlilik": 0.1466
       }
     },
     "mekanizma": {
       "tukenen_gunlerde_temiz_saat_orani": 1.369,
       "temiz_gunlerde_temiz_saat_orani": 1.0,
       "fark_yuzde": 36.9,
-      "not": "Tükenme yaşanan günlerde, henüz tükenmemiş saatlerdeki satış serinin normalinden belirgin yüksek. Yani ürün tükeniyor çünkü o gün talep yüksek. Saat ortalaması tabanı bunu göremediği için kaybı sistematik olarak düşük tahmin ediyor."
+      "not": "Tükenme yaşanan günlerde, henüz tükenmemiş saatlerdeki satış serinin normalinden belirgin yüksek. Yani ürün tükeniyor çünkü o gün talep yüksek. Ortalamaya dayanan her yöntem, büzüştürülmüş model dahil, bu günlerde kaybı eksik sayar."
     }
   },
   "gercek_veride": {
@@ -78,6 +129,24 @@
     "kayip_toplam": 1134986.0,
     "kayip_orani": 0.1954,
     "cozulemeyen_gun": 678396,
-    "cozulemeyen_gun_payi": 0.1399
+    "cozulemeyen_gun_payi": 0.1399,
+    "yontem_karsilastirma": {
+      "gozlenen": {
+        "kayip_orani": 0.0,
+        "ogle_sabah_orani": 0.7527
+      },
+      "taban_stoklu_saat_ort": {
+        "kayip_orani": 0.1778,
+        "ogle_sabah_orani": 0.9069
+      },
+      "taban_temiz_gun_ort": {
+        "kayip_orani": 0.1648,
+        "ogle_sabah_orani": 0.8932
+      },
+      "model": {
+        "kayip_orani": 0.1954,
+        "ogle_sabah_orani": 0.9393
+      }
+    }
   }
 }

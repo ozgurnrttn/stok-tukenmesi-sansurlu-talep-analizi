@@ -116,8 +116,8 @@ def g_makas():
                       renk, "middle", v >= 40))
         p.append(yazi(x0 + i * gw + gw / 2, y1 + 15, f"{sa:02d}", 9, TXT2, "middle"))
     p.append(yazi(x0, y1 + 36,
-                  "Gözlenen satışın gerçek talebin ne kadar altında kaldığı. "
-                  "Sabah %5, akşam 21'de %81.", 9.5, TXT2))
+                  "Tahmini talep, gözlenen satışın ne kadar üstünde? "
+                  "Sabah 6'da %5, akşam 21'de %81.", 9.5, TXT2))
     return svg(W, y1 + 50, "".join(p), "Saate göre gözlenen satış ile talep arasındaki fark")
 
 
@@ -145,39 +145,38 @@ def g_ilk():
 # ============================================ 4) yontem karsilastirmasi
 def g_yontem():
     s = TL["sinama"]
-    sira = [("Kayıp yok (taban)", "taban_kayip_yok", NOTR),
-            ("Saat ortalaması (taban)", "taban_saat_ortalamasi", AC2),
+    sira = [("Stoklu saat ortalaması", "taban_stoklu_saat_ort", AC2),
+            ("Temiz gün ortalaması", "taban_temiz_gun_ort", YES),
             ("Profil, büzüştürmesiz", "model_buzusturmesiz", WARN),
             ("Profil + büzüştürme", "model_buzusturmeli", AC3)]
-    x0, y0 = 196, 40; bw = 300; bh = 20; ara = 44
-    p = [yazi(x0, y0 - 14, "WAPE (düşük iyi)", 9.5, TXT2, "start", True),
-         yazi(x0 + bw + 60, y0 - 14, "yanlılık", 9.5, TXT2, "start", True)]
-    for i, (ad, k, renk) in enumerate(sira):
-        v = s[k]; y = y0 + i * ara
-        p.append(yazi(x0 - 12, y + 14, ad, 10, TXT, "end"))
-        p.append(kutu(x0, y, bw, bh, GRID, 3))
-        p.append(kutu(x0, y, bw * min(v["WAPE"], 1.0), bh, renk, 3))
-        p.append(yazi(x0 + bw * min(v["WAPE"], 1.0) - 6, y + 14,
-                      f'%{v["WAPE"]*100:.1f}', 9.5, "#0b0a12", "end", True))
-        yb = v["yanlilik"] * 100
-        p.append(yazi(x0 + bw + 60, y + 14, f"%{yb:+.1f}", 10,
-                      AC3 if abs(yb) < 10 else WARN, "start", True))
+    p = []; y0 = 62; bw = 190; bh = 20; ara = 36
+    for bx, bas, k in ((170, "Olağan gün", "olagan_gun"), (456, "Tükenme günü", "tukenme_gunu")):
+        p.append(yazi(bx, 22, bas, 11.5, TXT, "start", True))
+        p.append(yazi(bx, 44, "WAPE (düşük iyi)", 9.5, TXT2))
+        p.append(yazi(bx + bw + 12, 44, "yanlılık", 9.5, TXT2))
+        for i, (ad, a, renk) in enumerate(sira):
+            v = s[k][a]; y = y0 + i * ara
+            if bx == 170:
+                p.append(yazi(bx - 12, y + 14, ad, 10, TXT, "end"))
+            p.append(kutu(bx, y, bw, bh, GRID, 3))
+            p.append(kutu(bx, y, bw * v["WAPE"], bh, renk, 3))
+            p.append(yazi(bx + bw * v["WAPE"] - 6, y + 14, f'%{v["WAPE"]*100:.1f}'.replace(".", ","),
+                          9.5, "#0b0a12", "end", True))
+            yb = v["yanlilik"] * 100
+            p.append(yazi(bx + bw + 12, y + 14, f"%{yb:+.1f}".replace(".", ",").replace("-", "−"), 10,
+                          TXT if abs(yb) < 10 else WARN, "start", True))
     y = y0 + len(sira) * ara
-    p.append(yazi(x0 - 12, y + 6,
-                  f'λ = {TL["seviye_buzusturme_lambda"]:g}', 9.5, TXT2, "end"))
-    p.append(yazi(x0, y + 6,
-                  f'{s["ayar_seri"]:,} seride seçildi, {s["test_seri"]:,} ayrı seride ölçüldü; '
-                  f'{s["sansurlenen_gun_test"]:,} gün yapay olarak sansürlendi.'
-                  .replace(",", " "), 9.5, TXT2))
-    p.append(yazi(x0, y + 24,
-                  "Saat ortalaması daha az hata yapıyor gibi görünür ama kaybı sistematik "
-                  "olarak %32 eksik sayar.", 9.5, TXT2))
-    return svg(W, y + 38, "".join(p), "Yöntemlerin sınama sonuçları")
+    p.append(yazi(20, y + 14, f'{s["test_seri"]:,} seri; '.replace(",", " ")
+                  + f'{s["olagan_gun"]["gun"]:,} olağan ve {s["tukenme_gunu"]["gun"]:,} tükenme günü. '.replace(",", " ")
+                  + "λ ayrı 8 000 seride seçildi.", 9.5, TXT2))
+    p.append(yazi(20, y + 30, "Olağan günde basit ortalama önde. Tükenme gününde model az farkla önde, "
+                  "ama her yöntem kaybı eksik sayıyor.", 9.5, TXT2))
+    return svg(W, y + 44, "".join(p), "Yöntemlerin olağan günde ve tükenme gününde sınama sonuçları")
 
 
 # ============================================ 5) lambda egrisi
 def g_lambda():
-    e = TL["sinama"]["lambda_egrisi_ayar_setinde"]
+    e = TL["sinama"]["lambda_egrisi_ayar_setinde"]["tukenme_gunu"]
     ad = list(e.keys()); v = list(e.values())
     x0, x1, y0, y1 = 52, 480, 34, 186
     enb, enk = max(v) * 1.03, min(v) * 0.96
@@ -193,7 +192,7 @@ def g_lambda():
         p.append(yazi(x, y1 + 15, ad[i].replace("lam=", ""), 9, TXT2, "middle"))
     x, y = pts[sec]
     p.append(yazi(x, y - 12, "seçilen", 9, AC3, "middle", True))
-    p.append(yazi(x0, y1 + 32, "λ (seviye büzüştürme gücü)", 9.5, TXT2))
+    p.append(yazi(x0, y1 + 32, "λ (seviye büzüştürme gücü) · tükenme günü sınaması, ayar serileri", 9.5, TXT2))
     p.append(yazi(500, 60, "λ büyüdükçe günün kendi", 10, TXT))
     p.append(yazi(500, 76, "seviyesi zayıflar, serinin", 10, TXT))
     p.append(yazi(500, 92, "ortalaması ağır basar.", 10, TXT))
@@ -221,7 +220,7 @@ def g_agirlik():
                   "mutlak hata orada en düşüktür.", 9.5, TXT2))
     p.append(yazi(520, 70, "Yanlılık her", 10, TXT))
     p.append(yazi(520, 86, "dilimde", 10, TXT))
-    p.append(yazi(520, 102, "%-4 ile %-6", 10, AC3))
+    p.append(yazi(520, 102, f'%+{min(v["yanlilik"] for v in a.values())*100:.0f} ile %+{max(v["yanlilik"] for v in a.values())*100:.0f}', 10, AC3))
     p.append(yazi(520, 118, "arasında.", 10, TXT))
     return svg(W, y1 + 64, "".join(p), "Sansür ağırlığına göre hata")
 

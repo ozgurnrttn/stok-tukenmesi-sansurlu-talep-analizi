@@ -43,20 +43,31 @@ YÖNTEM: ÇARPIMSAL PROFİL
       çok sansürlüyse p o kadar küçük, büzüştürme o kadar güçlü olur.
 
   Büzüştürmesiz hâli yanlılığı neredeyse sıfıra indiriyor ama hatayı
-  büyütüyor; λ bu takası ayarlıyor. λ, SINAMA SERİLERİNİN YARISINDA
+  büyütüyor; λ bu takası ayarlıyor. λ, sınama serilerinin yarısında
   seçilir, performans DİĞER YARISINDA raporlanır — aynı veride hem seçip
   hem rapor etmek kendi kendini doğrulamak olurdu.
 
 SINAMA
-  Tahminin doğruluğu, cevabı bilinen yerde ölçülür: hiç tükenme yaşanmamış
-  günler alınır, üzerlerine GERÇEK tükenme desenleri yapay olarak uygulanır,
-  yöntem çalıştırılır ve geri kazanılan talep gerçeğiyle karşılaştırılır.
-  Desenler rastgele uydurulmaz; veride gözlenen tükenme maskelerinden
-  çekilir, böylece sansür gerçekteki gibi akşama yığılır.
+  Cevabın bilindiği iki yerde, 8 000 + 8 000 seride ölçülür (λ ilkinde seçilir,
+  sonuç ikincisinde raporlanır):
+
+  A  OLAĞAN GÜN      Hiç tükenme yaşanmamış günlerin yarısı öğrenmeden çıkarılır,
+                     üzerlerine veride gözlenmiş tükenme desenleri uygulanır.
+  B  TÜKENME GÜNÜ    Gerçekten tükenme yaşanan günlerde, ilk tükenmeden önceki
+                     stoklu saatlerin son yarısı gizlenir ve geri kazanılır.
+                     Yöntemin asıl kullanıldığı gün türü budur.
+
+  Gizlenen saatler ve sınama günleri ne profile ne de tabanların ortalamasına
+  girer. (İlk sürümde taban, yapay olarak sıfırlanan saatleri temiz gözlem sayıp
+  ortalamaya katıyordu; −%32,1'lik yanlılık bu hatadan geliyordu.)
+
+  B'nin sınırı: tükenmeden hemen önceki saatler, tükenmeyi getiren yüksek
+  satışın kendisini içerir; bu yüzden eksik sayma olduğundan büyük görünebilir.
 
 KARŞILAŞTIRMA TABANLARI
-  1  "Kayıp yok"       : gözlenen = talep. Çoğu panonun örtük varsayımı.
-  2  "Saat ortalaması" : tükenen saate serinin o saatteki temiz ortalaması.
+  1  "Kayıp yok"          : gözlenen = talep. Çoğu panonun örtük varsayımı.
+  2  "Stoklu saat ort."   : serinin o saatteki bütün stoklu gözlemlerinin ortalaması.
+  3  "Temiz gün ort."     : yalnızca hiç tükenme yaşanmamış günlerin ortalaması.
   Model bunları geçemezse karmaşıklığın karşılığı yoktur.
 """
 import json, pathlib
@@ -133,13 +144,14 @@ def geri_kazan(Y, maske, profil, lam):
     return np.where(maske, tahmin, Y), seviye, temiz_pay
 
 
-def taban_saat_ort(Y, D, maske):
-    """Taban 2: tükenen saate serinin o saatteki temiz ortalaması."""
-    temiz = (D == 0)
-    top = np.where(temiz, Y, 0).sum(1)
-    adet = temiz.sum(1)
-    ort = top / np.maximum(adet, 1)
-    return np.where(maske, ort[:, None, :], Y)
+def saat_ort(Y, ogren):
+    """Serinin saatlik ortalaması; yalnızca ogren=True hücrelerden."""
+    return np.where(ogren, Y, 0).sum(1) / np.maximum(ogren.sum(1), 1)
+
+
+def tabanla(Y, ogren, maske):
+    """Maskeli saatlere serinin saatlik ortalamasını yazar."""
+    return np.where(maske, saat_ort(Y, ogren)[:, None, :], Y)
 
 
 def olc(gercek, tahmin, maske):
@@ -166,48 +178,65 @@ def main() -> None:
     n_urun = int(urun_kod.max() + 1)
     profil, temiz_gun, n_temiz = profil_kur(Yc, Dc, urun_kod, n_urun)
 
-    # ---------- SINAMA: temiz günlere gerçek desenlerden yapay sansür
+    # ---------- SINAMA
     rng = np.random.default_rng(TOHUM)
     sec = rng.choice(n_seri, size=min(SINAMA_SERI, n_seri), replace=False)
     yari = len(sec) // 2
-    ayar_i, test_i = sec[:yari], sec[yari:]        # λ seçimi / raporlama
 
     havuz = (Dc == 1).reshape(-1, Yc.shape[2])
     havuz = havuz[havuz.any(1)]                    # gerçek tükenme desenleri
+    saat = np.arange(Yc.shape[2])[None, None, :]
 
-    def kur(idx):
+    def sinama_kur(idx):
+        """İki sınamanın maskeleri; öğrenmeye giren hücreler ve profil."""
         Ys, Ds = Yc[idx], Dc[idx]
         temiz_s = (Ds == 0).all(2)
-        yapay = np.where(temiz_s[:, :, None],
-                         havuz[rng.integers(0, len(havuz), temiz_s.shape)], False)
-        return Ys, Ds, yapay
+        ayrilan = temiz_s & (rng.random(temiz_s.shape) < 0.5)
+        A = ayrilan[:, :, None] & havuz[rng.integers(0, len(havuz), temiz_s.shape)]
 
-    Ya, Da, Ma = kur(ayar_i)
-    Yt, Dt, Mt = kur(test_i)
+        tuk = (Ds == 1).any(2)
+        ilk = np.where(tuk, (Ds != 0).argmax(2), 0)          # ilk tükenme saati
+        B = ((tuk & (ilk >= 4))[:, :, None]
+             & (saat >= (ilk - ilk // 2)[:, :, None]) & (saat < ilk[:, :, None]))
 
-    # λ'yı AYAR serilerinde seç
-    egri = {}
-    for lam in LAMBDA_ADAY:
-        t, _, _ = geri_kazan(np.where(Ma, 0, Ya), Ma, profil[ayar_i], lam)
-        egri[f"lam={lam:g}"] = olc(Ya, t, Ma)
-    en_iyi = min(LAMBDA_ADAY, key=lambda L: egri[f"lam={L:g}"]["WAPE"])
+        # profil: ayrılan günler öğrenmeye girmez
+        Dg = Dc.copy()
+        Dg[idx] = np.where(ayrilan[:, :, None], 1, Ds)
+        pr = profil_kur(Yc, Dg, urun_kod, n_urun)[0][idx]
+        ogren_gun = np.repeat((temiz_s & ~ayrilan)[:, :, None], Yc.shape[2], 2)
+        ogren_saat = (Ds == 0) & ~ayrilan[:, :, None]
+        return Ys, Ds, pr, ogren_gun, ogren_saat, {"olagan_gun": A, "tukenme_gunu": B}
+
+    def modelle(Ys, Ds, pr, M, lam):
+        """Gerçek kullanımdaki gibi: gizlenen ve tükenmiş saatler birlikte maskeli."""
+        mk = M | (Ds == 1)
+        return np.where(M, geri_kazan(np.where(mk, 0, Ys), mk, pr, lam)[0], Ys)
+
+    # λ'yı AYAR serilerinde seç; ölçüt, yöntemin kullanıldığı tükenme günleri
+    Ys, Ds, pr, _, _, maskeler = sinama_kur(sec[:yari])
+    egri = {ad: {f"lam={lam:g}": olc(Ys, modelle(Ys, Ds, pr, M, lam), M)["WAPE"]
+                 for lam in LAMBDA_ADAY} for ad, M in maskeler.items()}
+    en_iyi = min(LAMBDA_ADAY, key=lambda L: egri["tukenme_gunu"][f"lam={L:g}"])
 
     # TEST serilerinde raporla
-    t_model, _, _ = geri_kazan(np.where(Mt, 0, Yt), Mt, profil[test_i], en_iyi)
-    t_ham, _, _ = geri_kazan(np.where(Mt, 0, Yt), Mt, profil[test_i], 0.0)
-    t_ort = taban_saat_ort(np.where(Mt, 0, Yt), Dt, Mt)
-    t_yok = np.where(Mt, 0, Yt)
-
-    # sansür ağırlığına göre
-    agirlik = {}
-    for lo, hi in ((1, 4), (5, 8), (9, 12), (13, 16)):
-        m = (Mt.sum(2) >= lo) & (Mt.sum(2) <= hi)
-        gg = np.where(Mt, Yt, 0).sum(2)[m]
-        tt = np.where(Mt, t_model, 0).sum(2)[m]
-        agirlik[f"{lo}-{hi} saat"] = {
-            "gun": int(m.sum()),
-            "WAPE": round(float(np.abs(gg - tt).sum() / max(gg.sum(), 1e-9)), 4),
-            "yanlilik": round(float((tt.sum() - gg.sum()) / max(gg.sum(), 1e-9)), 4)}
+    Ys, Ds, pr, og_gun, og_saat, maskeler = sinama_kur(sec[yari:])
+    sonuc = {}
+    for ad, M in maskeler.items():
+        t_model = modelle(Ys, Ds, pr, M, en_iyi)
+        sonuc[ad] = {
+            "gun": int(M.any(2).sum()), "saat": int(M.sum()),
+            "taban_kayip_yok": olc(Ys, np.where(M, 0, Ys), M),
+            "taban_stoklu_saat_ort": olc(Ys, tabanla(Ys, og_saat & ~M, M), M),
+            "taban_temiz_gun_ort": olc(Ys, tabanla(Ys, og_gun, M), M),
+            "model_buzusturmesiz": olc(Ys, modelle(Ys, Ds, pr, M, 0.0), M),
+            "model_buzusturmeli": olc(Ys, t_model, M),
+        }
+        if ad == "olagan_gun":
+            agirlik = {}
+            for lo, hi in ((1, 4), (5, 8), (9, 12), (13, 16)):
+                k = M.sum(2)
+                m = M & ((k >= lo) & (k <= hi))[:, :, None]
+                agirlik[f"{lo}-{hi} saat"] = {"gun": int(m.any(2).sum()), **olc(Ys, t_model, m)}
 
     # mekanizma: tükenme yaşanan günler gerçekten daha mı talepli?
     temiz_tum = (Dc == 0).all(2)
@@ -219,15 +248,10 @@ def main() -> None:
     b_tuk, b_tem = oran(tuk_tum), oran(temiz_tum)
 
     sinama = {
-        "ayar_seri": int(len(ayar_i)), "test_seri": int(len(test_i)),
-        "sansurlenen_gun_test": int(Mt.any(2).sum()),
-        "sansurlenen_saat_test": int(Mt.sum()),
-        "lambda_egrisi_ayar_setinde": {k: v["WAPE"] for k, v in egri.items()},
+        "ayar_seri": int(yari), "test_seri": int(len(sec) - yari),
+        "lambda_egrisi_ayar_setinde": egri,
         "secilen_lambda": en_iyi,
-        "taban_kayip_yok": olc(Yt, t_yok, Mt),
-        "taban_saat_ortalamasi": olc(Yt, t_ort, Mt),
-        "model_buzusturmesiz": olc(Yt, t_ham, Mt),
-        "model_buzusturmeli": olc(Yt, t_model, Mt),
+        **sonuc,
         "sansur_agirligina_gore": agirlik,
         "mekanizma": {
             "tukenen_gunlerde_temiz_saat_orani": round(b_tuk, 3),
@@ -235,8 +259,8 @@ def main() -> None:
             "fark_yuzde": round((b_tuk / b_tem - 1) * 100, 1),
             "not": "Tükenme yaşanan günlerde, henüz tükenmemiş saatlerdeki satış "
                    "serinin normalinden belirgin yüksek. Yani ürün tükeniyor çünkü "
-                   "o gün talep yüksek. Saat ortalaması tabanı bunu göremediği için "
-                   "kaybı sistematik olarak düşük tahmin ediyor.",
+                   "o gün talep yüksek. Ortalamaya dayanan her yöntem, büzüştürülmüş "
+                   "model dahil, bu günlerde kaybı eksik sayar.",
         },
     }
 
@@ -258,6 +282,19 @@ def main() -> None:
     kayip["cozulemeyen"] = (temiz_pay <= 0.5).ravel()
     kayip.to_pickle(CIKTI / "kayip.pkl")
 
+    # aynı veride basit yöntemler ne derdi?
+    def ozetle(t):
+        st = t.sum((0, 1), dtype=np.float64)
+        return {"kayip_orani": round(float(1 - Yc.sum(dtype=np.float64) / st.sum()), 4),
+                "ogle_sabah_orani": round(float(st[10] / st[3]), 4)}     # 16:00 / 09:00
+    temiz_kup = np.repeat(temiz_gun[:, :, None], Yc.shape[2], 2)
+    karsilastirma = {
+        "gozlenen": ozetle(Yc),
+        "taban_stoklu_saat_ort": ozetle(tabanla(Yc, Dc == 0, maske)),
+        "taban_temiz_gun_ort": ozetle(tabanla(Yc, temiz_kup, maske)),
+        "model": ozetle(talep),
+    }
+
     toplam_g, toplam_t = float(gozlenen_g.sum()), float(talep_g.sum())
     ozet = {
         "yontem": "carpimsal profil (seviye x saatlik profil), temiz gunlerden ogrenilmis",
@@ -274,6 +311,7 @@ def main() -> None:
             "kayip_orani": round((toplam_t - toplam_g) / toplam_t, 4),
             "cozulemeyen_gun": int(kayip.cozulemeyen.sum()),
             "cozulemeyen_gun_payi": round(float(kayip.cozulemeyen.mean()), 4),
+            "yontem_karsilastirma": karsilastirma,
         },
     }
     (CIKTI / "talep.json").write_text(
@@ -281,23 +319,14 @@ def main() -> None:
 
     print(f"{n_seri:,} seri x {n_gun} gun x {Yc.shape[2]} saat")
     print(f"seri basina ortalama temiz gun: {n_temiz.mean():.1f}\n")
-    print(f"SINAMA — lambda {len(ayar_i):,} seride secildi, "
-          f"{len(test_i):,} ayri seride raporlaniyor")
-    print(f"secilen lambda = {en_iyi:g}  | lambda egrisi (ayar seti, WAPE): "
-          + ", ".join(f"{k}:%{v*100:.1f}" for k, v in
-                      sinama["lambda_egrisi_ayar_setinde"].items()))
-    print(f"\nTEST ({sinama['sansurlenen_gun_test']:,} gun sansurlendi):")
-    print(f"{'yontem':28s} {'MAE':>9} {'WAPE':>9} {'yanlilik':>10}")
-    for ad, k in [("kayip yok (taban)", "taban_kayip_yok"),
-                  ("saat ortalamasi (taban)", "taban_saat_ortalamasi"),
-                  ("profil, buzusturmesiz", "model_buzusturmesiz"),
-                  ("profil + seviye buzusturme", "model_buzusturmeli")]:
-        v = sinama[k]
-        print(f"{ad:28s} {v['MAE']:9.4f} {v['WAPE']*100:8.2f}% {v['yanlilik']*100:+9.2f}%")
-    print("\nsansur agirligina gore (secilen model):")
-    for k, v in agirlik.items():
-        print(f"   {k:12s} {v['gun']:>8,} gun  WAPE %{v['WAPE']*100:5.1f}  "
-              f"yanlilik %{v['yanlilik']*100:+6.1f}")
+    print(f"secilen lambda = {en_iyi:g}  | {egri}")
+    for ad in sonuc:
+        print(f"\n{ad} ({sonuc[ad]['gun']:,} gun)")
+        for k, v in sonuc[ad].items():
+            if isinstance(v, dict):
+                print(f"{k:26s} WAPE {v['WAPE']*100:6.1f}%  yanlilik {v['yanlilik']*100:+6.1f}%")
+    print("\nsansur agirligina gore:", agirlik)
+    print("gercek veride:", karsilastirma)
     mk = sinama["mekanizma"]
     print(f"\nMEKANIZMA: tukenen gunlerde temiz saat satisi normalin "
           f"{mk['tukenen_gunlerde_temiz_saat_orani']:.2f} kati, "
