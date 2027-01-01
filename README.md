@@ -21,7 +21,7 @@ raf boşken kaybedilen talebi ölçen vaka çalışması. Ana çıktı tek dosya
 | **Bulgu** | Tahmini talebin %19,5'i raf boş olduğu için karşılanmamış. Öğleden sonra zirvesi gözlenen satışta sabahın %75'i, düzeltince %94'ü. Kaybın yarısı 865 ürünün 27'sinden geliyor; tükenmeli günlerin %13,7'sinde ürün gün açılırken zaten yok. Basit saat ortalaması karmaşık modele çok yakın sonuç veriyor. |
 | **Önerilen aksiyon** | Gün içi mal ayırmayı düzeltilmiş eğriye göre yapmak, 27 ürünlük kısa listeyle başlamak, sabah boşluklarını ayrı bir ikmal göstergesiyle izlemek ve kayıp tahminini yanlılığıyla birlikte raporlamak. |
 
-Ayrıntılı anlatım: [ozgurnurettinozturk.com/stok-tukenmesi-sansurlu-talep-analizi](https://ozgurnurettinozturk.com/stok-tukenmesi-sansurlu-talep-analizi)
+Ayrıntılı anlatım: [ozgurnurettinozturk.com/stok-tukenmesi-sansurlu-talep-analizi](https://ozgurnurettinozturk.com/projeler/stok-tukenmesi-sansurlu-talep-analizi)
 <!-- /ozet -->
 
 ## Rapor ne yapıyor
